@@ -17,10 +17,19 @@ vim.api.nvim_create_autocmd('LspAttach', {
 	callback = function(ev)
 		local opts = { buffer = ev.buf, noremap = true, silent = true }
 
-		-- Prohibbited pyright's format feature.
 		local client = vim.lsp.get_client_by_id(ev.data.client_id)
-		if client.name == "pyright" then
+		if not client then
+			return
+		end
+
+		-- Prohibit pyright and copilot format feature
+		if client.name == "pyright" or client.name == "copilot" then
 			client.server_capabilities.documentFormattingProvider = false
+		end
+
+		-- clangd setup
+		if client.name == "clangd" then
+			client.server_capabilities.documentFormattingProvider = true
 		end
 
 		map('n', 'gD', '<cmd>Telescope lsp_type_definitions<CR>', opts)
@@ -35,14 +44,14 @@ vim.api.nvim_create_autocmd('LspAttach', {
 		--		map('n', ']d', vim.diagnostic.goto_next, opts)
 		map('n', '<leader>ll', vim.lsp.codelens.run, opts)
 		map('n', '<leader>lR', vim.lsp.buf.rename, opts)
-		map('n', '<leader>F', function() vim.lsp.buf.format { async = true } end,
-			vim.tbl_extend("force", opts, { desc = "LSP: Format code" }))
-
-		-- clangd setup
-		local client = vim.lsp.get_client_by_id(ev.data.client_id)
-		if client then
-			client.server_capabilities.documentFormattingProvider = true
-		end
+		map('n', '<leader>F', function()
+			vim.lsp.buf.format({
+				async = true,
+				filter = function(c)
+					return c.name ~= "copilot"
+				end,
+			})
+		end, vim.tbl_extend("force", opts, { desc = "LSP: Format code" }))
 	end,
 })
 
@@ -64,6 +73,10 @@ map({ "n", "t" }, "<c-/>", function() Snacks.terminal() end, { desc = "Toggle Te
 -- Word jumping
 map({ "n", "t" }, "]]", function() Snacks.words.jump(vim.v.count1) end, { desc = "Next Reference" })
 map({ "n", "t" }, "[[", function() Snacks.words.jump(-vim.v.count1) end, { desc = "Prev Reference" })
+
+-- CodeCompanion
+map({ "n", "v" }, "<leader>ga", "<cmd>CodeCompanionActions<cr>", { desc = "AI Actions" })
+map({ "n", "v" }, "<leader>gc", "<cmd>CodeCompanionChat Toggle<cr>", { desc = "AI Chat" })
 -- Original key mapping
 --		keys = {
 --			{ "<leader>z",  function() Snacks.zen() end, desc = "Toggle Zen Mode" },

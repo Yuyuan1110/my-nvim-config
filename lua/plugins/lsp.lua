@@ -72,7 +72,6 @@ return {
 								"--background-index",
 								"--clang-tidy",
 								"--header-insertion=never",
-								"--fallback-style={BasedOnStyle: LLVM, UseTab: Always, IndentWidth: 8, TabWidth: 8}",
 							}
 						end
 						if server_name == "lua_ls" then
