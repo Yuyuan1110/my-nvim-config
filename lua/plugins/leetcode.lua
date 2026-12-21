@@ -12,7 +12,10 @@ return{
 --		plugins = {
 --			non_standalone = true,
 --		},
-		lang = "c"
+		lang = "c",
+		storage = {
+			home = vim.fn.expand("$HOME/work/leetcode-log/local"),
+		},
 	},
 
 }
